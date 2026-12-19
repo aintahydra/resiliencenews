@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+  id="live"
+  data-latest-id="{{ latest_id }}"
+  data-refresh="{{ refresh_seconds }}"
+  data-category="{{ active_category }}"
+  data-q="{{ q }}"
+  data-tag="{{ tag }}"
+  data-page="{{ page }}"
+></div>
+
+<div id="live-banner" class="live-banner hidden" role="status" aria-live="polite"></div>
+
+<nav class="category-tabs" aria-label="카테고리 필터">
+  <a
+    class="cat-tab{% if active_category == 'all' %} active{% endif %}"
+    href="{{ build_url(category='all', q=q, tag=tag) }}"
+    data-cat="all"
+  >
+    전체 <span class="tab-count" data-count-for="all">{{ category_counts.get('all', 0) }}</span>
+  </a>
+  {% for cat_key, cat_label in categories %}
+  <a
+    class="cat-tab{% if active_category == cat_key %} active{% endif %}"
+    href="{{ build_url(category=cat_key, q=q, tag=tag) }}"
+    data-cat="{{ cat_key }}"
+  >
+    {{ cat_label }} <span class="tab-count" data-count-for="{{ cat_key }}">{{ category_counts.get(cat_key, 0) }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% if q or tag %}
+<div class="active-filters">
+  <span>필터:</span>
+  {% if q %}
+  <span class="filter-pill">
+    검색어 "{{ q }}"
+    <a href="{{ build_url(category=active_category, tag=tag) }}" aria-label="검색어 필터 제거">&times;</a>
+  </span>
+  {% endif %}
+  {% if tag %}
+  <span class="filter-pill">
+    #{{ tag }}
+    <a href="{{ build_url(category=active_category, q=q) }}" aria-label="태그 필터 제거">&times;</a>
+  </span>
+  {% endif %}
+  <a class="filter-reset" href="/">초기화</a>
+</div>
+{% endif %}
+
+<div id="feed-container" class="feed-container">
+  {% if day_groups %}
+    {% for group in day_groups %}
+    <section class="day" data-date="{{ group.date }}">
+      <h2 class="day-heading">{{ group.label }}</h2>
+      <div class="day-cards">
+        {% for article in group.articles %}
+          {% set is_new = false %}
+          {% include "_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  {% else %}
+    <div id="empty-state" class="empty-state">
+      <p class="empty-title">표시할 기사가 없습니다.</p>
+      <p class="empty-desc">
+        {% if q or tag %}
+          다른 검색어나 태그로 다시 시도하거나 필터를 초기화해 보세요.
+        {% else %}
+          수집기(<code>python -m app.worker run-once</code>)가 기사를 수집하고 요약하면 여기에 표시됩니다.
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="페이지 이동">
+  {% if page > 1 %}
+  <a class="page-btn" href="{{ build_url(category=active_category, q=q, tag=tag, page=page-1) }}">&larr; 이전 페이지</a>
+  {% else %}
+  <span class="page-btn disabled">&larr; 이전 페이지</span>
+  {% endif %}
+
+  <span class="page-info">{{ page }} / {{ total_pages }} (총 {{ total_articles }}건)</span>
+
+  {% if page < total_pages %}
+  <a class="page-btn" href="{{ build_url(category=active_category, q=q, tag=tag, page=page+1) }}">다음 페이지 &rarr;</a>
+  {% else %}
+  <span class="page-btn disabled">다음 페이지 &rarr;</span>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

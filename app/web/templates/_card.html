@@ -1,0 +1,61 @@
+<article class="card{% if is_new %} flash{% endif %}" data-article-id="{{ article.id }}">
+  <div class="card-header">
+    <h3 class="card-title">
+      <a href="/articles/{{ article.id }}">{{ article.headline or article.original_title }}</a>
+    </h3>
+    <a class="badge badge-{{ article.category }}" href="{{ build_url(category=article.category) }}">
+      {{ article.category_label }}
+    </a>
+  </div>
+
+  {% if article.organization or article.sector or article.region or article.frameworks %}
+  <dl class="card-meta">
+    {% if article.organization %}
+    <div class="meta-pair"><dt>기관</dt><dd>{{ article.organization }}</dd></div>
+    {% endif %}
+    {% if article.sector %}
+    <div class="meta-pair"><dt>분야</dt><dd>{{ article.sector }}</dd></div>
+    {% endif %}
+    {% if article.region %}
+    <div class="meta-pair"><dt>지역</dt><dd>{{ article.region }}</dd></div>
+    {% endif %}
+    {% if article.frameworks %}
+    <div class="meta-pair"><dt>표준</dt><dd>{{ article.frameworks | join(", ") }}</dd></div>
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  <p class="card-summary">{{ article.summary }}</p>
+
+  {% if article.takeaway %}
+  <div class="card-takeaway">
+    <span class="takeaway-label">핵심 시사점</span>
+    <span>{{ article.takeaway }}</span>
+  </div>
+  {% endif %}
+
+  {% if article.tags %}
+  <div class="card-tags">
+    {% for t in article.tags %}
+    <a class="tag-chip" href="{{ build_url(tag=t) }}">#{{ t }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card-footer">
+    <div class="source-attribution">
+      {% if article.publisher_name %}
+      <span class="publisher">{{ article.publisher_name }}</span>
+      <span class="sep">&middot;</span>
+      {% endif %}
+      {% set safe_href = article.canonical_url | safe_url %}
+      {% if safe_href %}
+      <a class="original-link" href="{{ safe_href }}" target="_blank" rel="noopener noreferrer">
+        {{ article.original_title }} &rarr;
+      </a>
+      {% else %}
+      <span class="original-title-text">{{ article.original_title }}</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

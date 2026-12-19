@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.headline or article.original_title }} - {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="detail-nav">
+  <a class="back-link" href="/">&larr; 전체 목록으로 돌아가기</a>
+</div>
+
+<article class="detail-card">
+  <div class="detail-header">
+    <div class="detail-badges">
+      <a class="badge badge-{{ article.category }}" href="{{ build_url(category=article.category) }}">
+        {{ article.category_label }}
+      </a>
+      <span class="detail-date">{{ article.day_label }}</span>
+    </div>
+    <h1 class="detail-title">{{ article.headline or article.original_title }}</h1>
+    <p class="detail-original-title">{{ article.original_title }}</p>
+  </div>
+
+  <dl class="detail-meta">
+    {% if article.publisher_name %}
+    <div class="meta-row"><dt>매체</dt><dd>{{ article.publisher_name }}</dd></div>
+    {% endif %}
+    {% if article.organization %}
+    <div class="meta-row"><dt>핵심 기관</dt><dd>{{ article.organization }}</dd></div>
+    {% endif %}
+    {% if article.sector %}
+    <div class="meta-row"><dt>산업 분야</dt><dd>{{ article.sector }}</dd></div>
+    {% endif %}
+    {% if article.region %}
+    <div class="meta-row"><dt>지역</dt><dd>{{ article.region }}</dd></div>
+    {% endif %}
+    {% if article.frameworks %}
+    <div class="meta-row"><dt>관련 표준·법규</dt><dd>{{ article.frameworks | join(", ") }}</dd></div>
+    {% endif %}
+  </dl>
+
+  <section class="detail-section">
+    <h2>AI 요약</h2>
+    <p class="detail-summary">{{ article.summary }}</p>
+  </section>
+
+  {% if article.takeaway %}
+  <section class="detail-takeaway">
+    <h2>핵심 시사점</h2>
+    <p>{{ article.takeaway }}</p>
+  </section>
+  {% endif %}
+
+  {% if article.tags %}
+  <div class="card-tags detail-tags">
+    {% for t in article.tags %}
+    <a class="tag-chip" href="{{ build_url(tag=t) }}">#{{ t }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="detail-actions">
+    {% set safe_href = article.canonical_url | safe_url %}
+    {% if safe_href %}
+    <a class="primary-btn" href="{{ safe_href }}" target="_blank" rel="noopener noreferrer">
+      원문 기사 보기 ({{ article.publisher_name or '외부 링크' }}) &rarr;
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="detail-provenance">
+    <span>요약 모델: {{ article.llm_provider or '-' }} / {{ article.llm_model or '-' }}</span>
+    {% if article.source_name %}
+    <span>&middot; 수집원: {{ article.source_name }}</span>
+    {% endif %}
+  </div>
+</article>
+
+{% if article.related_articles %}
+<section class="related-section">
+  <h2 class="related-heading">관련 기사</h2>
+  <div class="day-cards">
+    {% for rel in article.related_articles %}
+      {% set article = rel %}
+      {% set is_new = false %}
+      {% include "_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

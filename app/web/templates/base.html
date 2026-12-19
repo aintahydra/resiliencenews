@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_title }}{% endblock %}</title>
+  <link rel="alternate" type="application/rss+xml" title="{{ site_title }} RSS" href="/rss.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="drawer-toggle" class="icon-btn" type="button" aria-label="사이드 패널 열기/닫기" aria-expanded="true" aria-controls="side-pane">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a class="brand" href="/">{{ site_title }}</a>
+      </div>
+
+      <form class="search-form" action="/" method="get" role="search">
+        {% if active_category and active_category != 'all' %}
+        <input type="hidden" name="category" value="{{ active_category }}">
+        {% endif %}
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          name="q"
+          value="{{ q }}"
+          placeholder="기사 검색 (기업, 키워드, 해시태그)..."
+          autocomplete="off"
+        >
+        <button id="search-clear" class="search-clear{% if not q %} hidden{% endif %}" type="button" aria-label="검색어 지우기">&times;</button>
+        <button class="search-submit" type="submit" aria-label="검색">검색</button>
+      </form>
+
+      <div class="topbar-right">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="테마 전환" title="라이트/다크 테마 전환">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">&#9728;</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">&#9790;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <div class="layout" id="app-layout" data-active-category="{{ active_category or 'all' }}">
+    <aside id="side-pane" class="side-pane" aria-label="통계 및 태그 패널">
+      <section class="widget">
+        <div class="widget-header">
+          <h2 class="widget-title">태그 클라우드</h2>
+          <div class="seg-group" role="tablist" aria-label="태그 클라우드 기간">
+            <button type="button" class="seg-btn" data-tag-period="day">일간</button>
+            <button type="button" class="seg-btn active" data-tag-period="week">주간</button>
+            <button type="button" class="seg-btn" data-tag-period="month">월간</button>
+            <button type="button" class="seg-btn" data-tag-period="year">연간</button>
+          </div>
+        </div>
+        <div id="tag-cloud-body" class="tag-cloud-body">
+          <p class="muted-msg">태그를 불러오는 중...</p>
+        </div>
+      </section>
+
+      <section class="widget">
+        <div class="widget-header">
+          <h2 class="widget-title">수집 기사 수</h2>
+          <div class="seg-group" role="tablist" aria-label="수집 기사 수 단위">
+            <button type="button" class="seg-btn active" data-trend-unit="day">날짜별</button>
+            <button type="button" class="seg-btn" data-trend-unit="month">월별</button>
+            <button type="button" class="seg-btn" data-trend-unit="year">연도별</button>
+          </div>
+        </div>
+        <div id="trend-chart-body" class="trend-chart-body">
+          <p class="muted-msg">통계를 불러오는 중...</p>
+        </div>
+        <details class="trend-table-details">
+          <summary>표로 보기</summary>
+          <div id="trend-table-wrap" class="trend-table-wrap"></div>
+        </details>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Google News 및 RSS 기사를 AI가 한국어로 요약했습니다. 정확한 내용은 원문을 확인하세요.</span>
+      <span class="footer-links">
+        <a href="/rss.xml">RSS</a>
+        &middot;
+        <a href="/health">상태</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

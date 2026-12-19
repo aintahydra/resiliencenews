@@ -1,0 +1,44 @@
+[server]
+host = "0.0.0.0"
+port = 8081
+site_title = "사이버회복력 정보"
+# How often (seconds) an open list page checks for new items and shows them without a reload.
+# 0 turns auto-refresh off; values below 5 are raised to 5. Applies on the next page load.
+refresh_seconds = 600
+
+[llm]
+enabled = true
+# Which LLM writes the extractions and summaries (applies on the next collection cycle, no restart):
+#   "local"  - Ollama at `endpoint` with `model` / `foreign_model` below
+#   "claude" - Anthropic API; key from ANTHROPIC_API_KEY (.env is loaded at startup); uses `claude_model` for all articles
+provider = "local"
+#provider = "claude"
+claude_model = "claude-sonnet-5-5"
+think_level = "low"
+
+# --- local (Ollama) settings ---
+endpoint = "127.0.0.1:11434"
+model = "solar:10.7b"
+#foreign_model = "qwen3.8:27b"
+foreign_model = "gemma4:12b"
+timeout_seconds = 180
+num_ctx = 8192
+think = false
+
+[collector]
+interval_minutes = 30
+max_articles_per_run = 30   # per source, newest first
+max_age_days = 60           # ignore older feed items
+database = "data/news.db"
+
+[tagcloud]
+# Tags left out of the tag cloud because they are too common to be informative. Whole tags only, case-insensitive:
+# "해킹" removes the tag #해킹 but keeps #금융권해킹. Applies on the next page load (no restart).
+# Tags are still shown on the cards and stay searchable.
+exclude = ["공격", "해킹", "사이버", "해커", "보안", "유출", "개인정보", "감염", "사이버회복력", "사이버복원력", "회복력", "복원력"]
+
+[[sources]]
+name = "Google News"
+url = "https://news.google.com/rss/search?q=%22cyber+resilience%22&hl=en-US&gl=US&ceid=US:en"
+enabled = true
+
