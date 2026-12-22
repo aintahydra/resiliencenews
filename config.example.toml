@@ -41,7 +41,32 @@ name = "Google News"
 url = "https://news.google.com/rss/search?q=%22cyber+resilience%22&hl=en-US&gl=US&ceid=US:en"
 enabled = true
 
+[[sources]]
+name = "Resilient Cyber"
+url = "https://www.resilientcyber.io/feed"
+enabled = true
+# Optional pre-filter to skip pure AppSec/M&A posts before calling the LLM:
+# keywords = ["resilience", "resilient", "recovery", "continuity", "outage", "ransomware", "incident", "NSPM", "DORA", "CRA", "insurance"]
+
+[[sources]]
+name = "NIST Cybersecurity Insights"
+url = "https://www.nist.gov/blogs/cybersecurity-insights/rss.xml"
+enabled = true
+keywords = ["resilience", "resiliency", "recovery", "CSF", "SP 800-160", "framework"]
+
 # Optional Plan A2 direct RSS examples (uncomment to enable):
+# [[sources]]
+# name = "BBC Technology"
+# url = "https://feeds.bbci.co.uk/news/technology/rss.xml"
+# enabled = true
+# keywords = ["cyber", "ransomware", "resilience", "resiliency", "outage", "breach", "hack"]
+#
+# [[sources]]
+# name = "WIRED Security"
+# url = "https://www.wired.com/feed/category/security/latest/rss"
+# enabled = true
+# keywords = ["resilience", "resiliency", "ransomware", "outage", "recovery", "infrastructure", "supply chain", "cyberattack", "breach"]
+#
 # [[sources]]
 # name = "CISA News"
 # url = "https://www.cisa.gov/news.xml"
