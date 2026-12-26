@@ -13,7 +13,7 @@ enabled = true
 #   "claude" - Anthropic API; key from ANTHROPIC_API_KEY (.env is loaded at startup); uses `claude_model` for all articles
 provider = "local"
 #provider = "claude"
-claude_model = "claude-sonnet-5-5"
+claude_model = "claude-sonnet-4-6"
 think_level = "low"
 
 # --- local (Ollama) settings ---

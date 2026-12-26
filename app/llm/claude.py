@@ -15,11 +15,7 @@ from app.llm.base import extract_json_object
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
-THINK_BUDGETS: dict[str, int] = {
-    "low": 1024,
-    "medium": 2048,
-    "high": 4096,
-}
+THINK_EFFORTS: frozenset[str] = frozenset({"low", "medium", "high"})
 
 DISABLED_THINK_LEVELS = frozenset({"off", "none", "false", "0", ""})
 
@@ -39,12 +35,11 @@ class ClaudeProvider:
             )
         self._client = AsyncAnthropic(api_key=self._api_key)
 
-    def _thinking_config(self) -> dict[str, Any] | None:
+    def _thinking_effort(self) -> str | None:
         level = (self.config.think_level or "off").strip().lower()
         if level in DISABLED_THINK_LEVELS:
             return None
-        budget = THINK_BUDGETS.get(level, 1024)
-        return {"type": "enabled", "budget_tokens": budget}
+        return level if level in THINK_EFFORTS else "low"
 
     async def generate_json(
         self,
@@ -67,7 +62,7 @@ class ClaudeProvider:
             "input_schema": json_schema,
         }
 
-        thinking = self._thinking_config()
+        effort = self._thinking_effort()
         kwargs: dict[str, Any] = {
             "model": model_name,
             "system": (
@@ -78,15 +73,14 @@ class ClaudeProvider:
             "tools": [tool_def],
         }
 
-        if thinking is not None:
-            budget = int(thinking["budget_tokens"])
-            kwargs["thinking"] = thinking
-            kwargs["max_tokens"] = budget + 2048
-            # Anthropic API requires tool_choice='auto' when extended thinking is enabled
+        if effort is not None:
+            kwargs["thinking"] = {"type": "adaptive"}
+            kwargs["output_config"] = {"effort": effort}
+            kwargs["max_tokens"] = 16000
+            # Forcing a specific tool is incompatible with thinking enabled.
             kwargs["tool_choice"] = {"type": "auto"}
         else:
             kwargs["max_tokens"] = 2048
-            kwargs["temperature"] = 0.2
             kwargs["tool_choice"] = {"type": "tool", "name": tool_name}
 
         response = await self._client.messages.create(**kwargs)
