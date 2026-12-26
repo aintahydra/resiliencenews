@@ -1,0 +1,1 @@
+$ nohup python -m app --with-worker  > logs/app.log 2>&1 &
